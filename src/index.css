@@ -2,41 +2,82 @@
 @tailwind components;
 @tailwind utilities;
 
-/* src/index.css */
+:root {
+  --bg: 10 10 11;
+  --surface: 20 20 22;
+  --fg: 237 237 237;
+  --muted: 150 150 158;
+  --accent: 200 241 105;
+  --ink: 200 241 105; /* accent used as text on bg */
+  color-scheme: dark;
+}
+
+/* Terminal stays dark in light mode too. */
+.force-dark {
+  --fg: 237 237 237;
+  --muted: 150 150 158;
+  --ink: 200 241 105;
+}
+
+.light {
+  --bg: 246 245 241;
+  --surface: 255 255 255;
+  --fg: 17 17 17;
+  --muted: 98 98 106;
+  --ink: 77 124 15;
+  color-scheme: light;
+}
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 
 body {
-  --text: #091010;
-  --background: #f3f9f9;
-  --primary: #58afae;
-  --secondary: #a5d7d6;
-  --tertiary: #7ac9c7;
+  overflow-x: clip;
+  @apply bg-bg text-fg font-sans antialiased;
 }
 
-.dark-mode {
-  --text: #eff6f6;
-  --background: #070e0e;
-  --primary: #06768d;
-  --secondary: #026a81;
-  --tertiary: #046276;
+::selection {
+  @apply bg-accent text-black;
 }
 
-
-.social-link {
-  box-shadow: rgba(0, 0, 0, 0.35) 0px -50px 36px -28px inset;
-  padding: 10px;}
-  
-/* ... */
-
-.social-link:hover{
-  transform: scale(1.1);
-  
+:focus-visible {
+  @apply outline outline-2 outline-offset-2 outline-ink rounded-md;
 }
 
-.glow-text {
-  text-shadow: 0 0 10px rgba(255, 255, 255, 0.7), 0 0 20px rgba(255, 255, 255, 0.5);
-  transition: text-shadow 0.3s ease-in-out;
+/* Dot grid + a soft light that follows the cursor (--mx/--my set in App). */
+.backdrop {
+  background-image:
+    radial-gradient(600px circle at var(--mx, 50%) var(--my, 20%), rgb(var(--accent) / 0.07), transparent 60%),
+    radial-gradient(rgb(var(--fg) / 0.07) 1px, transparent 1px);
+  background-size: 100% 100%, 22px 22px;
+}
+
+/* 21st.dev-style spotlight card: glow follows the pointer. */
+.spotlight {
+  position: relative;
+  isolation: isolate;
+}
+.spotlight::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(400px circle at var(--x, 50%) var(--y, 50%), rgb(var(--accent) / 0.12), transparent 50%);
+}
+.spotlight:hover::before {
+  opacity: 1;
+}
+
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, black 10%, black 90%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .animate-marquee { animation: none; }
 }
